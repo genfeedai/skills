@@ -55,6 +55,12 @@ jobs:
           checker_sha="$(git -C .mcp-reference-checker rev-parse HEAD)"
           echo "MCP reference checker source: ${checker_sha}" >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Build the checker's MCP kit
+        working-directory: .mcp-reference-checker
+        run: |
+          bun install --frozen-lockfile --filter '@genfeedai/mcp-kit' --filter '@genfeedai/actions'
+          bun run --cwd packages/mcp-kit build
+
       - name: Validate public MCP tool references
         run: |
           bun run "$GITHUB_WORKSPACE/.mcp-reference-checker/scripts/architecture/check-mcp-tool-references.ts" \
