@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Break an image down into framing, lens, lighting, palette and style, write one reproducible prompt, and check the recreation against the reference."
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
   tags: image, reverse-engineering, composition, lighting, prompt, photography, recreate
   outputs: text, json
   triggers: "reverse engineer this image; describe this photo as a prompt; recreate this shot; what lens and lighting is this; break down this image's composition; copy the look of this photo; image to prompt"

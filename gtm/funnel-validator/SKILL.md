@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Validate funnel sequence and conversion weaknesses"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, brunson, validation, funnels, dotcom-secrets, landing-pages, conversion
   outputs: text
   triggers: "funnel validator; validate my funnel; rate my funnel; is my funnel good; why is my funnel not converting; funnel audit; landing page sequence audit; pre traffic funnel check; conversion path review"

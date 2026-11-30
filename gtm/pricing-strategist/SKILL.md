@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Create premium and value-based pricing strategy"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, hormozi, pricing, value, premium, positioning
   outputs: text
   triggers: "pricing strategist; what should I charge; pricing strategy; raise prices; undercharging; premium pricing; value based pricing; pricing tiers; competitor pricing comparison; price confidence; low revenue per customer"

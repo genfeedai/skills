@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Analyze GTM competitors, pricing, feature gaps, and market positioning"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, business, competitive-analysis, market-research, positioning, differentiation, benchmarking
   outputs: text
   triggers: "competitive intelligence; competitive analysis; market analysis; competitor pricing; feature comparison; feature benchmarking; market gaps; win loss analysis; differentiate from competitors; competitor positioning; what are competitors doing"

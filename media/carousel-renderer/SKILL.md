@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Render a carousel spec into branded PNG slides and a PDF locally with headless Chrome, no image API"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
   tags: carousel, instagram, linkedin, pdf, slides, local, worker, genfeed
   outputs: files, json
   triggers: "render the carousel; make the carousel slides; carousel pdf for linkedin; instagram carousel images; turn this outline into slides"

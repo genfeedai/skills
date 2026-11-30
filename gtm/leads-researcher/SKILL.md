@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Research prospects, accounts, decision makers, and buyer signals"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, leads, research, sales
   outputs: text
   triggers: "leads researcher; lead research; prospect research; account research; company research; find decision makers; buyer intent signals; prospect enrichment; tech stack research; contact discovery; research target accounts"

@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Define ICP, pains, buying triggers, personas, and targeting focus"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, business, hexa, icp, customer, persona, targeting, b2b
   outputs: text
   triggers: "startup ICP; define ICP; ideal customer profile; who is my customer; target audience; customer persona; buyer persona; user persona; buying center; who should I target first; everyone could use this"

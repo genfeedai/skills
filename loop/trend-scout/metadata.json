@@ -17,5 +17,6 @@
   ],
   "references": {},
   "outputs": ["json"],
-  "tags": ["content-factory", "genfeed", "trends", "ingestion", "sense", "worker"]
+  "tags": ["content-factory", "genfeed", "trends", "ingestion", "sense", "worker"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/content-ops.webp"
 }

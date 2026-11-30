@@ -16,5 +16,6 @@
   ],
   "references": {},
   "outputs": ["text"],
-  "tags": ["genfeed", "mcp", "scheduling", "batch", "x", "instagram", "carousel", "publishing"]
+  "tags": ["genfeed", "mcp", "scheduling", "batch", "x", "instagram", "carousel", "publishing"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/content-ops.webp"
 }

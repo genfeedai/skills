@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Collect and rank trend signals from public sources for the Genfeed content loop"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/content-ops.webp"
   tags: content-factory, genfeed, trends, ingestion, sense, worker
   outputs: json
   triggers: "find trends; what's trending; trend scout; trend ingestion; scout trends; trend candidates; trending topics; discover trends; content ideas from trends"

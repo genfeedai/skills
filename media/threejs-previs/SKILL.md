@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Mock up a shot with stick figures and coloured blocks in Three.js, render it to a reference video and write the Seedance prompt that maps each colour to what it represents."
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
   tags: video, previs, threejs, seedance, reference-to-video, camera, storyboard, local
   outputs: files, json, text
   triggers: "previs; three.js mockup; stickman mockup; blocking mockup; layout video for seedance; replace blender previs; reference video for seedance; plan camera and motion before generating"

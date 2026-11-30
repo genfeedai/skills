@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Operate the executable Genfeed content loop and route each stage"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/content-ops.webp"
   tags: content-factory, genfeed, orchestrator, conductor, content-loop, routing, automation, loop-closure
   outputs: json, cli
   triggers: "run the content loop; content loop orchestrator; trend to post; execute content loop; drive the content pipeline; autopilot content; loop status; measure content loop; sense trends; run Genfeed loop"

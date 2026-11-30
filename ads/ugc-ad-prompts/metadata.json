@@ -15,5 +15,6 @@
   ],
   "references": {},
   "outputs": ["text"],
-  "tags": ["ugc", "video", "ads", "prompts", "selfie", "talking-head", "screen-demo", "templates"]
+  "tags": ["ugc", "video", "ads", "prompts", "selfie", "talking-head", "screen-demo", "templates"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/ads.webp"
 }

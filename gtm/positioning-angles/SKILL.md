@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Find differentiated positioning angles and market narratives"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, marketing, positioning, differentiation, angles, copywriting
   outputs: text
   triggers: "positioning angles; find my angle; how do I stand out; we sound like everyone else; why is this not selling; differentiate from competitors; unique mechanism; market narrative; positioning strategy; angle testing"

@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Composite three branded thumbnail variants locally with exact text and signature placement using headless Chrome, no image API"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
   tags: thumbnail, youtube, shorts, cover, local, worker, genfeed
   outputs: files, json
   triggers: "render the thumbnail; make the three thumbnail variants; composite the thumbnail; shorts cover image; put the logo and text on the thumbnail"

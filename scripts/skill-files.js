@@ -14,6 +14,7 @@
  *   metadata.tags                comma-separated tags
  *   metadata.references          optional, a JSON object of reference files
  *   metadata.companions          optional, comma-separated skills installed with this one
+ *   metadata.cover               optional, https URL of the 4:5 store cover image
  */
 
 import { readFileSync } from 'node:fs';
@@ -49,6 +50,14 @@ function toList(source, field, value, separator) {
   const list = items.map((item) => item.trim()).filter(Boolean);
   if (list.length === 0) throw new SkillFieldError(`${source}: "${field}" has no entries`);
   return list;
+}
+
+function requireCoverUrl(source, value) {
+  const url = requireString(source, 'metadata.cover', value);
+  if (!/^https:\/\/\S+$/.test(url)) {
+    throw new SkillFieldError(`${source}: "metadata.cover" must be an https URL`);
+  }
+  return url;
 }
 
 function toReferences(source, value) {
@@ -89,6 +98,7 @@ export function readSkillFields(skill) {
     tags: toList(source, 'metadata.tags', meta.tags, ','),
     references: toReferences(source, meta.references),
     companions: meta.companions ? toList(source, 'metadata.companions', meta.companions, ',') : [],
+    cover: meta.cover ? requireCoverUrl(source, meta.cover) : undefined,
   };
 }
 
@@ -104,6 +114,7 @@ export function renderMetadata(fields) {
       references: fields.references,
       outputs: fields.outputs,
       tags: fields.tags,
+      ...(fields.cover ? { cover: fields.cover } : {}),
     },
     null,
     2

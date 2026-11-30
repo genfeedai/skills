@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Generate and validate brandable domain naming options"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, domains, search, validation
   outputs: text
   triggers: "domain validator; validate domain; domain availability; domain search; find available domains; brandable domain names; domain name ideas; check this domain; domain syntax; name availability"

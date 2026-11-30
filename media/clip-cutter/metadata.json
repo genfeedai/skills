@@ -13,5 +13,6 @@
   ],
   "references": {},
   "outputs": ["files", "json"],
-  "tags": ["video", "shorts", "tiktok", "captions", "ffmpeg", "local", "worker", "genfeed"]
+  "tags": ["video", "shorts", "tiktok", "captions", "ffmpeg", "local", "worker", "genfeed"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
 }

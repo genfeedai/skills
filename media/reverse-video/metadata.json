@@ -15,5 +15,14 @@
   ],
   "references": {},
   "outputs": ["files", "json"],
-  "tags": ["video", "reverse-engineering", "shot-list", "storyboard", "recreate", "ffmpeg", "local"]
+  "tags": [
+    "video",
+    "reverse-engineering",
+    "shot-list",
+    "storyboard",
+    "recreate",
+    "ffmpeg",
+    "local"
+  ],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
 }

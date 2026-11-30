@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Remove friction, objections, and customer success blockers"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, hormozi, friction, objections, guarantees, customer-success, done-for-you
   outputs: text
   triggers: "customer friction; remove objections; customers cannot get results; customers do not finish; refunds are high; design a guarantee; done for you offer; implementation blockers; customer success blockers; reduce buyer risk"
