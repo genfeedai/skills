@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Branded YouTube thumbnails for livestreams, recaps and Shorts covers with three test concepts, signature placement and export sizes"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/youtube.webp"
   tags: youtube, thumbnails, shorts, livestream, branding
   outputs: markdown, image-prompts
   triggers: "youtube thumbnail; thumbnail concepts; livestream thumbnail; recap thumbnail; shorts cover; thumbnail brief"

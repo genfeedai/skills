@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Score and improve existing offer readiness"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, hormozi, validation, offers, value-equation, pricing
   outputs: text
   triggers: "offer validator; validate my offer; rate my offer; is my offer good; offer audit; offer readiness; launch readiness; low offer conversion; score this offer; value equation score"

@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Design retention, ascension, upsell, and LTV systems"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, hormozi, retention, ltv, churn, recurring-revenue, upsells
   outputs: text
   triggers: "retention engine; reduce churn; customers keep leaving; increase LTV; subscription optimization; upsell strategy; cross sell strategy; recurring revenue; repeat purchases; customer ascension; activation problem"

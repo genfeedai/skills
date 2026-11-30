@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Construct high-converting offers, bundles, guarantees, and value stacks"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, hormozi, offers, value-stack, pricing, conversion
   outputs: text
   triggers: "offer architect; create an offer; grand slam offer; value stack; offer bundle; package this service; what should I sell; improve my offer; low conversions; customers do not see the value; risk reversal"

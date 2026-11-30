@@ -12,6 +12,7 @@ metadata:
   last_synced: '2026-06-12'
   license: MIT
   short-description: "Draft structured internal communications for teams and leaders"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/writing.webp"
   tags: communications, writing, internal-comms, status-updates, updates
   outputs: text
   triggers: "write a status update; draft internal comms; 3P update; leadership update; company newsletter; incident report; project update; FAQ response; weekly team update; internal announcement"

@@ -62,6 +62,29 @@ describe('readSkillFields', () => {
   });
 });
 
+describe('cover', () => {
+  const COVER = 'https://cdn.genfeed.ai/assets/cards/skills/ads.webp';
+  const withCover = FRONTMATTER.replace(
+    '  tags: demo, example\n',
+    `  tags: demo, example\n  cover: "${COVER}"\n`
+  );
+
+  test('is optional and reaches metadata.json last when set', () => {
+    expect(readSkillFields(skillWith(FRONTMATTER)).cover).toBeUndefined();
+    const parsed = JSON.parse(renderMetadata(readSkillFields(skillWith(withCover))));
+    expect(parsed.cover).toBe(COVER);
+    expect(Object.keys(parsed).at(-1)).toBe('cover');
+    expect(
+      JSON.parse(renderMetadata(readSkillFields(skillWith(FRONTMATTER)))).cover
+    ).toBeUndefined();
+  });
+
+  test('must be an https URL', () => {
+    const bad = withCover.replace(COVER, 'cdn.genfeed.ai/ads.webp');
+    expect(() => readSkillFields(skillWith(bad))).toThrow('must be an https URL');
+  });
+});
+
 describe('renderMetadata', () => {
   test('keeps the metadata.json shape and takes the listing copy from short-description', () => {
     const parsed = JSON.parse(renderMetadata(readSkillFields(skillWith(FRONTMATTER))));

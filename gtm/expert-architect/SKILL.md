@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Build expert positioning, authority, and origin story"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, brunson, expert-secrets, positioning, attractive-character, origin-story, authority
   outputs: text
   triggers: "expert architect; personal brand positioning; build my positioning; create my origin story; develop my expert brand; attractive character; big domino; build authority; expert narrative; new opportunity framing"

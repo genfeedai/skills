@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Create brand foundations: name, positioning, voice, and strategic identity"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/brand.webp"
   tags: gtm, strategy, business, hexa, brand, naming, positioning, voice, identity
   outputs: text
   triggers: "brand strategy; brand architect; brand naming; what should I name it; company name ideas; brand positioning; brand voice; brand identity foundations; day one brand strategy; naming strategy"

@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Reverse-engineer a reference video into a frame-exact shot list and one prompt per shot, recreate it with your own subject and check it against the original."
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
   tags: video, reverse-engineering, shot-list, storyboard, recreate, ffmpeg, local
   outputs: files, json
   triggers: "reverse engineer this video; recreate this reel; remake this video; break down this video shot by shot; shot list from a reference video; copy the style of this video; what camera moves are in this clip"

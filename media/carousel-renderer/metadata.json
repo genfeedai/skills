@@ -13,5 +13,6 @@
   ],
   "references": {},
   "outputs": ["files", "json"],
-  "tags": ["carousel", "instagram", "linkedin", "pdf", "slides", "local", "worker", "genfeed"]
+  "tags": ["carousel", "instagram", "linkedin", "pdf", "slides", "local", "worker", "genfeed"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
 }

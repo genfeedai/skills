@@ -16,5 +16,6 @@
   ],
   "references": {},
   "outputs": ["video", "json"],
-  "tags": ["advertising", "video", "ffmpeg", "assembly", "ad-pack", "cutdown", "local", "worker"]
+  "tags": ["advertising", "video", "ffmpeg", "assembly", "ad-pack", "cutdown", "local", "worker"],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/ads.webp"
 }

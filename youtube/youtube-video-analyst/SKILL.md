@@ -7,6 +7,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Deconstruct YouTube videos into hooks, retention mechanics, and reusable blueprints"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/youtube.webp"
   tags: youtube, content-analysis, viral-content, hooks, content-strategy
   outputs: text
   triggers: "analyze youtube video; youtube video analysis; youtube transcript analysis; deconstruct video; viral video formula; retention mechanics; hook analysis; analyze this transcript; youtube blueprint"

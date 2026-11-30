@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "YouTube descriptions for recaps, livestreams and Shorts with accurate chapters, sources and the channel footer"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/youtube.webp"
   tags: youtube, descriptions, chapters, shorts
   outputs: markdown
   triggers: "youtube description; video description with chapters; shorts caption; chapter timestamps; description footer"

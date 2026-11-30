@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Design funnels, value ladders, and customer journeys from scratch"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-offers.webp"
   tags: gtm, strategy, business, brunson, funnels, dotcom-secrets, value-ladder, landing-pages, conversion
   outputs: text
   triggers: "funnel architect; build my funnel; design a funnel; create a value ladder; landing page sequence; sales sequence; funnel type; customer journey funnel; conversion path planning; one funnel"

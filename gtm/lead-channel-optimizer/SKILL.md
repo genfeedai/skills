@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Prioritize lead generation channels by ROI and system potential"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, business, hormozi, leads, marketing, channels, acquisition, focus
   outputs: text
   triggers: "lead channel optimizer; lead channel audit; highest ROI channel; where should I focus marketing; not enough leads; marketing channels not working; channel ROI; cost per lead; close rate by channel; channel elimination; systematize lead generation"

@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Write an Instagram feed post: caption, hashtags, alt text and the image brief."
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/instagram.webp"
   tags: instagram, social-media, content-creation, captions, hashtags
   outputs: text
   triggers: "write an instagram caption; instagram post; write ig caption; hashtag strategy; caption for this photo"

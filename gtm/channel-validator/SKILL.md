@@ -6,6 +6,7 @@ metadata:
   author: genfeedai
   version: 1.0.0
   short-description: "Validate marketing channel focus and expansion readiness"
+  cover: "https://cdn.genfeed.ai/assets/cards/skills/growth-reach.webp"
   tags: gtm, strategy, business, hormozi, validation, channels, lead-gen, marketing, focus
   outputs: text
   triggers: "validate my channels; am I on the right platforms; should I focus on this channel; channel sprawl; too many marketing channels; one channel rule; channel focus; expansion readiness; should I add another channel"
