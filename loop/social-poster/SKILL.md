@@ -153,6 +153,8 @@ Genfeed output is often AI-generated. Several platforms have an API field for di
 
 X, LinkedIn, Facebook and Mastodon have no such field in the APIs used here. Ask the owner whether a post needs the label and pass the flag when it does. Do not guess for them.
 
+The label is the API field only. Never write "AI-generated", "my likeness" or any similar disclaimer into a caption, description or first comment.
+
 ---
 
 ## Output
