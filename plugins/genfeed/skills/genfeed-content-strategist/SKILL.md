@@ -18,8 +18,9 @@ Turn a goal ("post more consistently", "launch next week") into a reviewed conte
 3. Optional signal: `get_insights` (`action: trends`) for topic ideas. If it is not in the tool list, call `find_tools` with `{query: "trends"}` to confirm it exists on this server before using it.
 4. Draft the plan in chat first: pillars (3 to 5), one line per slot with date, platform, format, and angle. Mark the empty days from step 2 as the priority slots. Keep cadence realistic for a small team.
 5. Ask the user to approve, change, or cut the plan. Do not generate anything yet.
-6. After approval, produce copy slot by slot with `generate_text` (`action: content`) with `input.type` set to `"post"`, `"thread"`, or `"article_outline"`, plus `platform` and `brandId`. Use `generate_text` (`action: turbo`) with `input: {count, platforms, topics, dateRange, brandId}` only when the user asks for many pieces at once; it spends credits, so state the count and ask first.
-7. Hand off to the `genfeed-social-poster` skill to schedule. Do not call scheduling tools from this skill.
+6. `get_context` with `{action: "brand_context", input: {brandId, contentType: "post", "thread" or "article" as each slot needs, platform: the slot platform}}`. Read `writingRules` before you write or edit anything here and follow it. Where this skill's craft advice disagrees with a brand rule, the brand rule wins. If it returns no rules, say so and carry on with the skill's own advice.
+7. After approval, produce copy slot by slot with `generate_text` (`action: content`) with `input.type` set to `"post"`, `"thread"`, or `"article_outline"`, plus `platform` and `brandId`. Use `generate_text` (`action: turbo`) with `input: {count, platforms, topics, dateRange, brandId}` only when the user asks for many pieces at once; it spends credits, so state the count and ask first.
+8. Hand off to the `genfeed-social-poster` skill to schedule. Do not call scheduling tools from this skill.
 
 ## Rules
 
@@ -27,6 +28,7 @@ Turn a goal ("post more consistently", "launch next week") into a reviewed conte
 - Say what each generation will cost in credits when the tool description says it spends credits, and ask before large batches.
 - Ground the plan in the brand's tone profile from `get_context` (`action: brands`); do not invent audience facts, metrics, or competitor numbers.
 - If `get_content` (`action: posts`) returns nothing, say the calendar is empty rather than guessing what was posted before.
+- Do not shorten, reformat or add hashtags to `generate_text` output beyond what the brand rules ask for.
 
 ## Output
 

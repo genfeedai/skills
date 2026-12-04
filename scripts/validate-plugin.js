@@ -160,6 +160,20 @@ for (const name of skillNames) {
   if (!/never publish|never schedule|no send tool|only reads|never saves/i.test(text)) {
     fail(`skills/${name}: must state its no-publish-without-confirmation rule`);
   }
+  // A skill that writes or repurposes copy reads the brand's writing rules
+  // first and says the brand rule wins where its own craft advice disagrees.
+  if (/generate_text[^\n]*action: "?(content|repurpose|turbo)/.test(text)) {
+    if (!/action: "brand_context"/.test(text)) {
+      fail(
+        `skills/${name}: writes copy, so it must call get_context with action "brand_context" and follow writingRules`
+      );
+    }
+    if (!/brand rule wins/i.test(text)) {
+      fail(
+        `skills/${name}: writes copy, so it must say the brand rule wins where its own advice disagrees`
+      );
+    }
+  }
 }
 
 function walk(dir) {
