@@ -24,6 +24,7 @@
   "private": true,
   "scripts": {
     "check": "biome check .",
+    "deps:update": "bunx npm-check-updates -u --cooldown 3h --reject typescript,@typescript/native && bun install",
     "format": "biome format --write .",
     "lint": "markdownlint '**/*.md' --ignore node_modules",
     "lint:fix": "markdownlint '**/*.md' --ignore node_modules --fix",
