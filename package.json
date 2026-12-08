@@ -20,6 +20,7 @@
     "*/*/SKILL.md": "bun scripts/generate-skill-files.js --git-add"
   },
   "name": "genfeed-skills",
+  "packageManager": "bun@1.4.5",
   "private": true,
   "scripts": {
     "check": "biome check .",
