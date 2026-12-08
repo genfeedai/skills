@@ -267,11 +267,6 @@
         "./trend-scout",
         "./weekly-batch"
       ]
-    },
-    {
-      "name": "genfeed",
-      "source": "./plugins/genfeed",
-      "description": "Genfeed content skills plus the Genfeed MCP server: plan, write, generate and schedule social content, with confirmation before anything is posted"
     }
   ]
 }
