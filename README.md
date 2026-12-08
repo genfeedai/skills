@@ -53,7 +53,7 @@ Every skill is a folder with a `SKILL.md`, the Agent Skills format. Pick the pat
 |---|---|
 | Claude Code | `bunx skills add genfeedai/skills -a claude-code`, or `/plugin marketplace add genfeedai/skills` (see [Claude Marketplace](#claude-marketplace)). Skills land in `.claude/skills/`. |
 | Claude chat (claude.ai) | Download a per-skill ZIP from the [latest release](https://github.com/genfeedai/skills/releases/latest), then Customize > Skills > + > Upload a skill. Needs code execution enabled. To build the ZIPs yourself: `bash scripts/package-skill-zips.sh` (writes `dist/skill-zips/<skill>.zip`, skill folder as the top-level entry). |
-| Codex | `bunx skills add genfeedai/skills -a codex`. Skills land in `.agents/skills/`, which Codex reads from the repo and from `~/.agents/skills`. The MCP-backed [Genfeed plugin](#genfeed-plugin-skills--mcp-server) also ships in Agent Plugins format. |
+| Codex | `bunx skills add genfeedai/skills -a codex`. Skills land in `.agents/skills/`, which Codex reads from the repo and from `~/.agents/skills`. For the MCP-backed Genfeed plugin, see [genfeedai/agent](https://github.com/genfeedai/agent). |
 | OpenCode | `bunx skills add genfeedai/skills -a opencode`. OpenCode reads `.agents/skills/` and `.claude/skills/` in the project. |
 | Goose | `bunx skills add genfeedai/skills -a goose`. Skills land in `.goose/skills/`. |
 | Any other harness | Copy a skill folder into the directory your harness reads skills from, or run `bunx skills add genfeedai/skills -a <agent>`; the [skills CLI](https://github.com/vercel-labs/skills) lists the supported agents and their directories. |
@@ -113,21 +113,15 @@ Or install one module:
 
 The plugins read the module folders directly; nothing is copied or generated except `.claude-plugin/marketplace.json`.
 
-## Genfeed Plugin (skills + MCP server)
+## Genfeed MCP Plugin
 
-`plugins/genfeed/` packages twelve MCP-aware content skills together with the remote Genfeed MCP
-server (`https://mcp.genfeed.ai/mcp`), so an assistant can plan, draft, generate and schedule content
-from your Genfeed brand. Nothing is scheduled or published without explicit confirmation. The folder
-serves two formats from one `skills/` tree: Agent Plugins 1.0 (`plugin.json`, `mcp.json`) for ChatGPT,
-Codex, Copilot and Cursor, and a Claude plugin (`.claude-plugin/plugin.json`, `.mcp.json`).
+The Genfeed MCP plugin (remote MCP server plus client manifests for Claude Code, Codex, ChatGPT, Cursor, Grok and Gemini) lives in [genfeedai/agent](https://github.com/genfeedai/agent):
 
 ```bash
-/plugin marketplace add genfeedai/skills
-/plugin install genfeed@genfeedai
+/plugin install genfeed --marketplace genfeedai/agent
 ```
 
-See [plugins/genfeed/README.md](./plugins/genfeed/README.md) for the skill list, and
-[plugins/genfeed/LISTING.md](./plugins/genfeed/LISTING.md) for directory submission copy.
+See [genfeedai/agent](https://github.com/genfeedai/agent) for setup across all supported clients.
 
 ## Modules
 
