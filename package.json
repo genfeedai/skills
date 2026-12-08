@@ -20,9 +20,11 @@
     "*/*/SKILL.md": "bun scripts/generate-skill-files.js --git-add"
   },
   "name": "genfeed-skills",
+  "packageManager": "bun@1.4.5",
   "private": true,
   "scripts": {
     "check": "biome check .",
+    "deps:update": "bunx npm-check-updates -u --cooldown 3h --reject typescript,@typescript/native && bun install",
     "format": "biome format --write .",
     "lint": "markdownlint '**/*.md' --ignore node_modules",
     "lint:fix": "markdownlint '**/*.md' --ignore node_modules --fix",
