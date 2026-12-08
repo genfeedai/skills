@@ -26,13 +26,6 @@ const plugins = [
     description: CONFIG.modules[moduleName].description,
     skills: skillsInModule(moduleName).map((name) => `./${name}`),
   })),
-  // The Genfeed plugin (skills + remote MCP server) is authored directly, not generated.
-  {
-    name: 'genfeed',
-    source: './plugins/genfeed',
-    description:
-      'Genfeed content skills plus the Genfeed MCP server: plan, write, generate and schedule social content, with confirmation before anything is posted',
-  },
 ];
 
 const marketplace = {

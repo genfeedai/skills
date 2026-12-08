@@ -22,7 +22,6 @@ export const NON_MODULE_DIRS = new Set([
   '.husky',
   'dist',
   'node_modules',
-  'plugins',
   'scripts',
 ]);
 

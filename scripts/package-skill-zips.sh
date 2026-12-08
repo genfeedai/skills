@@ -19,7 +19,7 @@ cd "$REPO_ROOT"
 ALL_SKILL_DIRS=()
 for skill_file in */*/SKILL.md; do
   case "$skill_file" in
-    node_modules/* | plugins/* | scripts/* | dist/*) continue ;;
+    node_modules/* | scripts/* | dist/*) continue ;;
   esac
   ALL_SKILL_DIRS+=("$(dirname "$skill_file")")
 done

@@ -39,7 +39,7 @@ bun run gf.ts feedback "ai agents"   # -> { "term": "ai agents", "multiplier": 0
 
 ## Working With a Genfeed Workspace
 
-The connector does not sync with genfeed.ai. To draft, schedule, or measure content inside a Genfeed workspace, use the [Genfeed plugin](https://github.com/genfeedai/skills/tree/master/plugins/genfeed), which connects to Genfeed through its MCP server and confirms before scheduling anything. Hand it the approved copy from a content item.
+The connector does not sync with genfeed.ai. To draft, schedule, or measure content inside a Genfeed workspace, use the [Genfeed plugin](https://github.com/genfeedai/agent), which connects to Genfeed through its MCP server and confirms before scheduling anything. Hand it the approved copy from a content item.
 
 ## License
 

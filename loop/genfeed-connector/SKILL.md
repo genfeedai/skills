@@ -30,7 +30,7 @@ Loop skills are pure workers — read a job, do work, emit a result, exit. They 
 | Platform tokens | environment variables only |
 | Approval gate | ask in chat |
 
-The connector has no network backend. It never calls the Genfeed API and does not issue tokens for accounts connected in Genfeed. To draft, schedule, or measure content inside a Genfeed workspace, use the Genfeed plugin (`plugins/genfeed/` in `genfeedai/skills`), which talks to Genfeed through its MCP server under its own confirmation gates. Hand it the approved copy from a content item.
+The connector has no network backend. It never calls the Genfeed API and does not issue tokens for accounts connected in Genfeed. To draft, schedule, or measure content inside a Genfeed workspace, use the [Genfeed plugin](https://github.com/genfeedai/agent), which talks to Genfeed through its MCP server under its own confirmation gates. Hand it the approved copy from a content item.
 
 ---
 
