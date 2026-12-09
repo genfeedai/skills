@@ -72,6 +72,20 @@ describe('trim-plan.ts', () => {
     expect(md).toContain('filler');
   });
 
+  test('normalizeWords parses whisper.cpp transcription offsets JSON directly', () => {
+    const parsed = normalizeWords({
+      transcription: [
+        { offsets: { from: 0, to: 40 }, text: '[_BEG_]' },
+        { offsets: { from: 120, to: 540 }, text: ' Hello' },
+        { offsets: { from: 560, to: 980 }, text: ' world' },
+      ],
+    });
+    expect(parsed.words).toEqual([
+      { e: 0.54, s: 0.12, w: 'Hello' },
+      { e: 0.98, s: 0.56, w: 'world' },
+    ]);
+  });
+
   test('refuses to overwrite media files or locked final EDLs', () => {
     const dir = mkdtempSync(join(tmpdir(), 'trim-guard-'));
     try {
