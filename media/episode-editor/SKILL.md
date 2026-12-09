@@ -4,8 +4,8 @@ description: Multi-tenant local episode editing pipeline driven by a Channel Vid
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.0.0
-  short-description: "Multi-tenant local episode editing pipeline: trim planning, cut-boundary audit, chaptered recap builder, and unified technical/privacy QA behind review gates"
+  version: 1.1.0
+  short-description: "Multi-tenant local episode editing pipeline: trim planning, cut-boundary audit, chaptered recap builder, HTML alpha B-roll, pixel transitions, and unified QA"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
   tags: video, editing, podcast, recap, shorts, youtube, ffmpeg, qa, local, worker, genfeed
   outputs: files, json, markdown
@@ -14,7 +14,7 @@ metadata:
 
 # Episode Editor
 
-Turn any raw long-form recording — solo talking-head, two-host podcast or screencast founder demo — into a finished, verified 16:9 recap and Shorts batch using one **Channel Video Profile V2** and declarative JSON edit plans. All four worker scripts run locally with [Bun](https://bun.sh) 1.1+ and `ffmpeg`/`ffprobe` (zero npm packages, zero model API calls).
+Turn any raw long-form recording — solo talking-head, two-host podcast or screencast founder demo — into a finished, verified 16:9 recap and Shorts batch using one **Channel Video Profile V2** and declarative JSON edit plans. All worker scripts run locally with [Bun](https://bun.sh) 1.1+ and `ffmpeg`/`ffprobe` (zero npm packages, zero model API calls).
 
 ---
 
@@ -137,6 +137,55 @@ bun run scripts/media-qa.ts --package package.json --ocr-text frames.txt --out o
 
 # live probe with ffprobe/ffmpeg + optional tesseract OCR frame sweep
 bun run scripts/media-qa.ts --package package.json --media out/recap/recap.mp4 --out out/qa --scan-frames
+```
+
+### 5. Compact-Viewport HTML/GSAP Alpha B-Roll Renderer (`scripts/broll-render.ts`)
+
+Renders declarative HTML/CSS/GSAP motion cards (charts, callouts, lower-thirds, quote cards) into transparent RGBA `.mov` files (`qtrle` or `prores_ks`) using compact exact card viewports (for example `600x520` or `500x260`) and parallel workers (`--workers 4`). Uses headless Chrome CDP deterministic frame stepping (`window.setTime(sec, dur)`) with true alpha transparency, or falls back to headless Chrome `--screenshot` static capture when CDP is unavailable.
+
+```bash
+# dry-run: validate manifest, compute frame schedules, print exact Chrome & FFmpeg commands
+bun run scripts/broll-render.ts --manifest broll.json --out out/broll --workers 4 --dry-run
+
+# render RGBA .mov overlays (qtrle default; pass --codec prores_ks for ProRes 4444)
+bun run scripts/broll-render.ts --manifest broll.json --out out/broll --workers 4
+```
+
+Example `broll.json`:
+
+```json
+{
+  "clips": [
+    {
+      "id": "revenue-chart",
+      "htmlFile": "cards/chart.html",
+      "query": { "metric": "mrr", "theme": "dark" },
+      "width": 600,
+      "height": 520,
+      "durationSeconds": 3.5,
+      "fps": 15,
+      "targetFps": 30,
+      "codec": "qtrle"
+    }
+  ]
+}
+```
+
+### 6. Procedural Branded Pixel Transition Adapter (`scripts/pixel-transition.ts`)
+
+Optional portable adapter that generates seeded pixel-chunk opening (`open`) and cut-bridge (`cut`) transitions in `16:9` or `9:16` using brand colors and an optional SVG/PNG mark. Pure Bun TypeScript pipes deterministic PAM (RGBA) or PPM (RGB) frames directly into FFmpeg (zero Python/Pillow requirement).
+
+- `open`: holds a solid brand wallpaper plate for `--hold` seconds, then dissolves in deterministic seeded pixel chunks across `--duration` seconds in direction `right` or `topright` to transparent alpha.
+- `cut`: builds up to a 100% opaque pixel-chunk bridge at midpoint between two clips, then clears out deterministically.
+
+```bash
+# dry-run: print grid dimensions, frame counts and exact FFmpeg pipe command
+bun run scripts/pixel-transition.ts \
+  --mode open --aspect 16:9 --direction topright \
+  --hold 0.35 --duration 0.65 \
+  --primary-color "#0D0D0D" --accent-color "#E83B3B" \
+  --mark assets/brand/asterisk-white.svg \
+  --out out/transitions/open.mov --dry-run
 ```
 
 ---

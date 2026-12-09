@@ -4,8 +4,8 @@ description: Composite three branded thumbnail variants locally from a backdrop,
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.0.0
-  short-description: "Composite three branded thumbnail variants locally with exact text and signature placement using headless Chrome, no image API"
+  version: 1.1.0
+  short-description: "Composite three branded thumbnail variants locally with V2 per-format signature placement, text-free stamping, and OCR text QA using headless Chrome"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
   tags: thumbnail, youtube, shorts, cover, local, worker, genfeed
   outputs: files, json
@@ -23,17 +23,20 @@ This is a **worker skill**: one script, JSON in, files out. It uses a local Chro
 ## Run It
 
 ```bash
-# check the plan without drawing anything
-bun run scripts/compose.ts --spec thumbs.json --out out/thumbs --dry-run
+# check the plan without drawing anything (supports V2 --profile and --check-text)
+bun run scripts/compose.ts --spec thumbs.json --profile brand.profile.json --out out/thumbs --check-text --dry-run
 
 # render variant-a/b/c.png plus a small related-video preview of each
 bun run scripts/compose.ts --spec thumbs.json --out out/thumbs
+
+# text-free artwork mode with V2 profile placement and local tesseract OCR QA
+bun run scripts/compose.ts --spec thumbs.json --profile brand.profile.json --out out/thumbs --check-text
 
 # export at 3x (3840 x 2160 for 16:9)
 bun run scripts/compose.ts --spec thumbs.json --out out/thumbs --scale 3
 ```
 
-Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium (`CHROME_PATH` if it is in an unusual place). Zero npm packages.
+Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium (`CHROME_PATH` if it is in an unusual place). Optional `tesseract` binary enables `--check-text` OCR QA (degrades gracefully to `unavailable` when absent). Zero npm packages.
 
 ---
 
@@ -63,15 +66,26 @@ Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium (`CHROME_PATH` if it 
 
 | Field | Notes |
 |-------|-------|
-| `mode` | `livestream` and `recap` are 1280 x 720 (16:9). `short` is 1080 x 1920 (9:16 cover). |
+| `mode` | `livestream` (`livestream_16x9`) and `recap` (`thumbnail_16x9`) are 1280 x 720 (16:9). `short` (`cover_9x16`) is 1080 x 1920 (9:16 cover). |
+| `format` | Optional explicit V2 format key (`livestream_16x9`, `thumbnail_16x9`, `cover_9x16`) overriding the default mapping from `mode`. |
+| `textPolicy` | `"allow"` (default) or `"none"`. In `"none"` (text-free artwork mode), the compositor rejects headline text, omits the dark scrim unless explicitly requested, and stamps only the deterministic brand signature mark onto generated artwork. |
 | `variants` | Exactly three. The script refuses any other number. |
-| `text` | Optional. At most 2 lines and at most `maxWords` words in total (default 4). Exact spelling is yours to check. |
+| `text` | Optional. At most 2 lines and at most `maxWords` words in total (default 4). Omit when `textPolicy` is `"none"`. Exact spelling is yours to check. |
 | `accentWord` | One word or token in the accent color. Must appear in the text. |
+| `allowedWords` | Optional allowlist of expected brand/topic logo words (spec- or variant-level) exempted during `--check-text` OCR QA on text-free thumbnails. |
 | `backdropFile` | Local image from your own tool or a real asset. Falls back to `backdropGradient`, then the profile's dark color. |
-| `scrim` | 0 to 0.9 darkening layer over the backdrop for text contrast. Default 0.35. |
-| `signature` | SVG or PNG, placed by ratio of canvas width: `size = widthRatio x width`, `inset = insetRatio x width`, same inset on both edges. 7.5% and 3.75% give 96 px and 48 px at 1280 wide. |
+| `scrim` | 0 to 0.9 darkening layer over the backdrop for text contrast. Defaults to `0.35` when text is present and `0` in text-free mode. |
+| `signature` | SVG or PNG. Supports legacy corner placement (`corner`, `widthRatio`, `insetRatio`) and `video-brand-profile` V2 per-format placement (`x`/`y`/`sizePx` with `anchor` set to `"top-left"` or `"center"`, `xRatio`/`yRatio`/`sizeRatio`, or `insetXRatio`/`insetYRatio`/`sizeRatio` + `position` + per-format `color`/`asset`). Coordinates from a larger V2 format canvas (such as 1920 x 1080 `livestream_16x9`) scale proportionally to the target canvas. |
 
-Profile values should come from the channel's [video brand profile](../video-brand-profile/SKILL.md). Do not restate a rule from memory.
+Profile values should come from the channel's [video brand profile](../video-brand-profile/SKILL.md) (inline in `spec.profile` or passed via `--profile <brand.profile.json>`). Do not restate a rule from memory.
+
+### Text-Free Artwork Mode & OCR QA (`--check-text`)
+
+When a channel's `thumbnail_16x9` format sets `"textPolicy": "none"`, generate clean visual artwork with no words, then run `compose.ts --check-text`:
+
+1. The compositor stamps **only** the brand signature mark at the V2 format coordinates (no dark scrim, no headline block).
+2. Local `tesseract` scans each rendered variant for stray AI-rendered text tokens.
+3. Results are written to `manifest.json` under `qa` (`PASS`, `FAIL`, or `unavailable` when `tesseract` is not installed). On `FAIL`, the script exits `1` after writing the manifest so pipelines catch stray text before upload.
 
 ---
 
@@ -95,7 +109,7 @@ Profile values should come from the channel's [video brand profile](../video-bra
 
 ## Output
 
-`manifest.json` lists mode, `profileVersion`, fonts, and per variant the name, hypothesis, text, export size and file names. Files: `variant-a.png`, `variant-a.small.png` and the same for b and c.
+`manifest.json` lists `mode`, `format`, `profileVersion`, `textPolicy`, `signatureBox`, `fonts`, optional `qa` results (from `--check-text`), and per variant the name, hypothesis, text, export size and file names. Files: `variant-a.png`, `variant-a.small.png` and the same for b and c.
 
 ## Limits
 
