@@ -88,14 +88,38 @@ export function normalizeWords(raw: unknown): {
     raw && typeof raw === 'object' && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null;
   const list = Array.isArray(raw) ? raw : Array.isArray(obj?.words) ? obj.words : [];
   const words: WordTiming[] = [];
-  for (const item of list) {
-    if (!item || typeof item !== 'object') continue;
-    const rec = item as Record<string, unknown>;
-    const w = String(rec.w ?? rec.word ?? '').trim();
-    const s = Number(rec.s ?? rec.start);
-    const e = Number(rec.e ?? rec.end);
-    if (w && Number.isFinite(s) && Number.isFinite(e) && e > s) {
-      words.push({ e, s, w });
+  if (list.length > 0) {
+    for (const item of list) {
+      if (!item || typeof item !== 'object') continue;
+      const rec = item as Record<string, unknown>;
+      const w = String(rec.w ?? rec.word ?? '').trim();
+      const s = Number(rec.s ?? rec.start);
+      const e = Number(rec.e ?? rec.end);
+      if (w && Number.isFinite(s) && Number.isFinite(e) && e > s) {
+        words.push({ e, s, w });
+      }
+    }
+  } else if (Array.isArray(obj?.transcription)) {
+    // Support whisper.cpp JSON (`whisper-cli -ojf` / `whisper-words.json`).
+    for (const seg of obj.transcription) {
+      if (!seg || typeof seg !== 'object') continue;
+      const rec = seg as Record<string, unknown>;
+      const offsets =
+        rec.offsets && typeof rec.offsets === 'object'
+          ? (rec.offsets as Record<string, unknown>)
+          : null;
+      const text = String(rec.text ?? '').trim();
+      const fromMs = Number(offsets?.from);
+      const toMs = Number(offsets?.to);
+      if (
+        text &&
+        !text.startsWith('[') &&
+        Number.isFinite(fromMs) &&
+        Number.isFinite(toMs) &&
+        toMs > fromMs
+      ) {
+        words.push({ e: round3(toMs / 1000), s: round3(fromMs / 1000), w: text });
+      }
     }
   }
   words.sort((a, b) => a.s - b.s || a.e - b.e);
