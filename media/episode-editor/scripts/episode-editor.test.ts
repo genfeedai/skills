@@ -2,6 +2,14 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import {
+  type BrollManifest,
+  buildAlphaMovArgs,
+  buildBrollRenderPlan,
+  buildClipUrl,
+  computeFrameSchedule,
+  validateBrollManifest,
+} from './broll-render.ts';
 import { auditCuts, extractSegmentsFromPlan, formatCutAuditMarkdown } from './cut-audit.ts';
 import {
   checkAudioThresholds,
@@ -12,6 +20,15 @@ import {
   runMediaQa,
   scanPrivacySecrets,
 } from './media-qa.ts';
+import {
+  buildPixelTransitionPlan,
+  buildTransitionEncodeArgs,
+  computeChunkMaskAtProgress,
+  generateChunkGrid,
+  renderTransitionFramePam,
+  renderTransitionFramePpm,
+  renderTransitionFrameSvg,
+} from './pixel-transition.ts';
 import {
   buildRecapCommands,
   buildRecapFilterGraph,
@@ -398,5 +415,255 @@ describe('media-qa.ts', () => {
     } finally {
       rmSync(dir, { force: true, recursive: true });
     }
+  });
+});
+
+describe('broll-render.ts', () => {
+  const sampleManifest: BrollManifest = {
+    clips: [
+      {
+        durationSeconds: 3.5,
+        fps: 15,
+        height: 520,
+        htmlFile: 'cards/chart.html',
+        id: 'revenue-chart',
+        query: { metric: 'mrr', theme: 'dark' },
+        targetFps: 30,
+        width: 600,
+      },
+      {
+        codec: 'prores_ks',
+        durationSeconds: 2.0,
+        height: 260,
+        htmlFile: 'cards/lower-third.html',
+        id: 'host-lower-third',
+        width: 500,
+      },
+    ],
+  };
+
+  test('validates compact manifests and flags bad dimensions, duplicate ids, or bad codecs', () => {
+    const ok = validateBrollManifest(sampleManifest);
+    expect(ok.valid).toBe(true);
+    expect(ok.errors).toHaveLength(0);
+
+    const bad = validateBrollManifest({
+      clips: [
+        { durationSeconds: 2, height: 261, htmlFile: 'a.html', id: 'dup', width: 500 },
+        { durationSeconds: -1, height: 260, htmlFile: '', id: 'dup', width: 500 },
+      ],
+    });
+    expect(bad.valid).toBe(false);
+    expect(bad.errors.some((e) => e.includes('must be even'))).toBe(true);
+    expect(bad.errors.some((e) => e.includes('duplicate clip id'))).toBe(true);
+    expect(bad.errors.some((e) => e.includes('htmlFile is required'))).toBe(true);
+    expect(bad.errors.some((e) => e.includes('durationSeconds'))).toBe(true);
+  });
+
+  test('computes deterministic frame schedules and RGBA alpha MOV args for qtrle and prores_ks', () => {
+    const sched = computeFrameSchedule(2.0, 15, 30);
+    expect(sched.frameCount).toBe(30);
+    expect(sched.captureFps).toBe(15);
+    expect(sched.targetFps).toBe(30);
+    expect(sched.timestamps[0]).toBe(0);
+    expect(sched.timestamps[15]).toBe(1);
+
+    const qtrleArgs = buildAlphaMovArgs({
+      codec: 'qtrle',
+      framePattern: 'frames/frame-%05d.png',
+      inputFps: 15,
+      outputFile: 'out/card.mov',
+      targetFps: 30,
+    });
+    expect(qtrleArgs).toContain('fps=30,format=rgba');
+    expect(qtrleArgs).toContain('qtrle');
+
+    const proresArgs = buildAlphaMovArgs({
+      codec: 'prores_ks',
+      framePattern: 'frames/frame-%05d.png',
+      inputFps: 30,
+      outputFile: 'out/card.mov',
+      targetFps: 30,
+    });
+    expect(proresArgs).toContain('prores_ks');
+    expect(proresArgs).toContain('4444');
+    expect(proresArgs).toContain('yuva444p10le');
+
+    const staticArgs = buildAlphaMovArgs({
+      codec: 'qtrle',
+      framePattern: 'frames/frame-00000.png',
+      inputFps: 30,
+      loopDurationSeconds: 2.5,
+      outputFile: 'out/static.mov',
+      targetFps: 30,
+    });
+    expect(staticArgs).toContain('-loop');
+    expect(staticArgs).toContain('2.5');
+
+    const url = buildClipUrl('cards/chart.html', { metric: 'mrr', step: 2 });
+    expect(url).toContain('?metric=mrr&step=2');
+
+    const plan = buildBrollRenderPlan(sampleManifest, 'out/broll');
+    expect(plan).toHaveLength(2);
+    expect(plan[0]?.frameCount).toBe(53);
+    expect(plan[1]?.codec).toBe('prores_ks');
+  });
+
+  test('CLI --dry-run prints exact Chrome screenshot + FFmpeg alpha MOV commands without Chrome', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'broll-cli-'));
+    try {
+      const manifestFile = join(dir, 'broll.json');
+      writeFileSync(manifestFile, JSON.stringify(sampleManifest));
+      const res = Bun.spawnSync(
+        [
+          'bun',
+          'run',
+          join(import.meta.dir, 'broll-render.ts'),
+          '--manifest',
+          manifestFile,
+          '--out',
+          join(dir, 'out'),
+          '--workers',
+          '4',
+          '--dry-run',
+        ],
+        { stderr: 'pipe', stdout: 'pipe' }
+      );
+      expect(res.exitCode).toBe(0);
+      const parsed = JSON.parse(res.stdout.toString());
+      expect(parsed.dryRun).toBe(true);
+      expect(parsed.workers).toBe(4);
+      expect(parsed.clips).toHaveLength(2);
+      expect(parsed.clips[0].ffmpegCommand).toContain('qtrle');
+      expect(parsed.clips[0].chromeScreenshotCommand).toContain('--window-size=600,520');
+      expect(parsed.clips[1].ffmpegCommand).toContain('prores_ks');
+    } finally {
+      rmSync(dir, { force: true, recursive: true });
+    }
+  });
+});
+
+describe('pixel-transition.ts', () => {
+  test('generates deterministic seeded chunk grids and respects open vs cut progress masks', () => {
+    const gridA = generateChunkGrid({
+      chunkSize: 160,
+      direction: 'topright',
+      height: 1080,
+      seed: 1337,
+      width: 1920,
+    });
+    const gridB = generateChunkGrid({
+      chunkSize: 160,
+      direction: 'topright',
+      height: 1080,
+      seed: 1337,
+      width: 1920,
+    });
+    expect(gridA.chunks).toEqual(gridB.chunks);
+    expect(gridA.chunks.length).toBe(gridA.cols * gridA.rows);
+
+    // Open mode: starts 100% opaque, decays monotonically to 0%
+    const openStart = computeChunkMaskAtProgress(gridA, 0, 'open');
+    const openMid = computeChunkMaskAtProgress(gridA, 0.5, 'open');
+    const openEnd = computeChunkMaskAtProgress(gridA, 1, 'open');
+    expect(openStart.activeCount).toBe(gridA.chunks.length);
+    expect(openMid.activeCount).toBeGreaterThan(0);
+    expect(openMid.activeCount).toBeLessThan(gridA.chunks.length);
+    expect(openEnd.activeCount).toBe(0);
+
+    // Cut mode: starts 0%, reaches 100% opaque bridge at midpoint 0.5, returns to 0%
+    const cutStart = computeChunkMaskAtProgress(gridA, 0, 'cut');
+    const cutPeak = computeChunkMaskAtProgress(gridA, 0.5, 'cut');
+    const cutEnd = computeChunkMaskAtProgress(gridA, 1, 'cut');
+    expect(cutStart.activeCount).toBe(0);
+    expect(cutPeak.activeCount).toBe(gridA.chunks.length);
+    expect(cutEnd.activeCount).toBe(0);
+
+    // Pure frame renderers produce valid PAM, PPM, and SVG outputs
+    const tinyGrid = generateChunkGrid({ chunkSize: 16, height: 32, seed: 7, width: 32 });
+    const tinyMask = computeChunkMaskAtProgress(tinyGrid, 0, 'open');
+    const pam = renderTransitionFramePam(tinyGrid, tinyMask, {
+      accentColor: '#E83B3B',
+      primaryColor: '#0D0D0D',
+    });
+    expect(Buffer.from(pam.slice(0, 2)).toString('ascii')).toBe('P7');
+    const ppm = renderTransitionFramePpm(tinyGrid, tinyMask, {
+      accentColor: '#E83B3B',
+      primaryColor: '#0D0D0D',
+    });
+    expect(Buffer.from(ppm.slice(0, 2)).toString('ascii')).toBe('P6');
+    const svg = renderTransitionFrameSvg(tinyGrid, tinyMask, {
+      accentColor: '#E83B3B',
+      primaryColor: '#0D0D0D',
+    });
+    expect(svg).toContain('<svg ');
+    expect(svg).toContain('<rect ');
+  });
+
+  test('builds transition plans, FFmpeg pipe encode args with optional mark, and CLI --dry-run', () => {
+    const openPlan = buildPixelTransitionPlan({
+      accentColor: '#E83B3B',
+      aspect: '16:9',
+      direction: 'right',
+      durationSeconds: 0.6,
+      fps: 30,
+      holdSeconds: 0.3,
+      markFile: 'assets/brand/asterisk-white.svg',
+      mode: 'open',
+      primaryColor: '#0D0D0D',
+      seed: 99,
+    });
+    expect(openPlan.width).toBe(1920);
+    expect(openPlan.height).toBe(1080);
+    expect(openPlan.holdFrames).toBe(9);
+    expect(openPlan.transitionFrames).toBe(18);
+    expect(openPlan.totalFrames).toBe(27);
+
+    const openArgs = buildTransitionEncodeArgs(openPlan, 'out/open.mov');
+    expect(openArgs).toContain('pam');
+    expect(openArgs).toContain('pipe:0');
+    expect(openArgs).toContain('assets/brand/asterisk-white.svg');
+    expect(openArgs.join(' ')).toContain('alphamerge');
+    expect(openArgs).toContain('qtrle');
+
+    const cutPlan = buildPixelTransitionPlan({
+      aspect: '9:16',
+      codec: 'libx264',
+      durationSeconds: 0.4,
+      mode: 'cut',
+    });
+    expect(cutPlan.width).toBe(1080);
+    expect(cutPlan.height).toBe(1920);
+    expect(cutPlan.frameFormat).toBe('ppm');
+    const cutArgs = buildTransitionEncodeArgs(cutPlan, 'out/cut.mp4');
+    expect(cutArgs).toContain('ppm');
+    expect(cutArgs).toContain('libx264');
+
+    const res = Bun.spawnSync(
+      [
+        'bun',
+        'run',
+        join(import.meta.dir, 'pixel-transition.ts'),
+        '--mode',
+        'open',
+        '--aspect',
+        '9:16',
+        '--direction',
+        'topright',
+        '--hold',
+        '0.25',
+        '--duration',
+        '0.5',
+        '--dry-run',
+      ],
+      { stderr: 'pipe', stdout: 'pipe' }
+    );
+    expect(res.exitCode).toBe(0);
+    const out = JSON.parse(res.stdout.toString());
+    expect(out.dryRun).toBe(true);
+    expect(out.width).toBe(1080);
+    expect(out.height).toBe(1920);
+    expect(out.direction).toBe('topright');
+    expect(out.ffmpegCommand).toContain('qtrle');
   });
 });

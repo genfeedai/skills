@@ -1,7 +1,7 @@
 # Episode Editor
 
 <!-- generated:start (bun run skills:generate; edit SKILL.md, not this block) -->
-Multi-tenant local episode editing pipeline: trim planning, cut-boundary audit, chaptered recap builder, and unified technical/privacy QA behind review gates
+Multi-tenant local episode editing pipeline: trim planning, cut-boundary audit, chaptered recap builder, HTML alpha B-roll, pixel transitions, and unified QA
 
 ## Installation
 

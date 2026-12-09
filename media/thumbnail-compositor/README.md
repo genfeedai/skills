@@ -1,7 +1,7 @@
 # Thumbnail Compositor
 
 <!-- generated:start (bun run skills:generate; edit SKILL.md, not this block) -->
-Composite three branded thumbnail variants locally with exact text and signature placement using headless Chrome, no image API
+Composite three branded thumbnail variants locally with V2 per-format signature placement, text-free stamping, and OCR text QA using headless Chrome
 
 ## Installation
 

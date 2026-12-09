@@ -1,7 +1,7 @@
 {
   "name": "thumbnail-compositor",
-  "version": "1.0.0",
-  "description": "Composite three branded thumbnail variants locally with exact text and signature placement using headless Chrome, no image API",
+  "version": "1.1.0",
+  "description": "Composite three branded thumbnail variants locally with V2 per-format signature placement, text-free stamping, and OCR text QA using headless Chrome",
   "author": "genfeedai",
   "license": "MIT",
   "triggers": [
