@@ -1,0 +1,31 @@
+{
+  "name": "episode-editor",
+  "version": "1.0.0",
+  "description": "Multi-tenant local episode editing pipeline: trim planning, cut-boundary audit, chaptered recap builder, and unified technical/privacy QA behind review gates",
+  "author": "genfeedai",
+  "license": "MIT",
+  "triggers": [
+    "edit this episode",
+    "build the recap",
+    "plan the episode cuts",
+    "audit cut boundaries",
+    "run media qa",
+    "episode editing pipeline"
+  ],
+  "references": {},
+  "outputs": ["files", "json", "markdown"],
+  "tags": [
+    "video",
+    "editing",
+    "podcast",
+    "recap",
+    "shorts",
+    "youtube",
+    "ffmpeg",
+    "qa",
+    "local",
+    "worker",
+    "genfeed"
+  ],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
+}

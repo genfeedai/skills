@@ -1,7 +1,7 @@
 # Clip Cutter
 
 <!-- generated:start (bun run skills:generate; edit SKILL.md, not this block) -->
-Cut vertical 9:16 clips from a long recording locally with ffmpeg: reframe, burned-in captions, loudness and measured output, no API
+Cut vertical 9:16 clips locally with ffmpeg: multi-segment cuts, per-layout crops, karaoke captions, voice chain, music bed, 2-pass loudnorm and review proxies
 
 ## Installation
 
