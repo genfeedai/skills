@@ -1,7 +1,7 @@
 {
   "name": "clip-cutter",
-  "version": "1.0.0",
-  "description": "Cut vertical 9:16 clips from a long recording locally with ffmpeg: reframe, burned-in captions, loudness and measured output, no API",
+  "version": "1.1.0",
+  "description": "Cut vertical 9:16 clips locally with ffmpeg: multi-segment cuts, per-layout crops, karaoke captions, voice chain, music bed, 2-pass loudnorm and review proxies",
   "author": "genfeedai",
   "license": "MIT",
   "triggers": [
@@ -13,6 +13,16 @@
   ],
   "references": {},
   "outputs": ["files", "json"],
-  "tags": ["video", "shorts", "tiktok", "captions", "ffmpeg", "local", "worker", "genfeed"],
+  "tags": [
+    "video",
+    "shorts",
+    "tiktok",
+    "captions",
+    "karaoke",
+    "ffmpeg",
+    "local",
+    "worker",
+    "genfeed"
+  ],
   "cover": "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
 }
