@@ -5,6 +5,7 @@ import {
   inspectFrame,
   inspectFrames,
   type RawFrame,
+  timingProblem,
 } from './frame-qa';
 
 const W = 270;
@@ -144,5 +145,13 @@ describe('sizes and margins', () => {
   test('vertical video keeps the bottom 20% clear, landscape does not', () => {
     expect(defaultSafeMargins(1080, 1920).bottom).toBe(0.2);
     expect(defaultSafeMargins(1920, 1080).bottom).toBe(0.08);
+  });
+});
+
+describe('hold declarations', () => {
+  test('a hold cannot exempt motion outside the shot', () => {
+    for (const holdSeconds of [-1, 1.1, Number.NaN, Number.POSITIVE_INFINITY])
+      expect(timingProblem({ seconds: 1, holdSeconds })).toContain('holdSeconds');
+    expect(timingProblem({ seconds: 1, holdSeconds: 1 })).toBeUndefined();
   });
 });

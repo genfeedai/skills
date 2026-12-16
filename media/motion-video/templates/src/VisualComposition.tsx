@@ -1,13 +1,13 @@
 import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } from 'remotion';
 
-export interface MotionProps {
+export type MotionProps = {
   accent: string;
   background: string;
   foreground: string;
   handle: string;
   subtitle: string;
   title: string;
-}
+};
 
 /**
  * Frame-driven only: every value comes from useCurrentFrame(), never from

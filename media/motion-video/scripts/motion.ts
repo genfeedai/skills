@@ -7,7 +7,7 @@
  *   bun run scripts/motion.ts approve  <dir> --by "Owner name"
  *   bun run scripts/motion.ts render   <dir> [--id Main] [--out out/motion] [--props '{...}'] [--still 45] [--draft]
  *   bun run scripts/motion.ts check  <file.mp4|png>
- *   bun run scripts/motion.ts inspect <file.mp4> [--count 24] [--safe top,right,bottom,left]
+ *   bun run scripts/motion.ts inspect <file.mp4> [--count 24] [--safe top,right,bottom,left] [--script script.json]
  *   bun run scripts/motion.ts frames <file.mp4> [--count 6] [--out frames]
  *
  * No model API is called. Rendering uses Remotion with a local Chrome headless
@@ -15,7 +15,16 @@
  */
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -23,8 +32,11 @@ import {
   defaultSafeMargins,
   type Finding,
   inspectFrames,
+  inspectMovement,
   type RawFrame,
   type SafeMargins,
+  type ShotTiming,
+  timingProblem,
 } from './frame-qa';
 
 const REMOTION_VERSION = '4.0.530';
@@ -98,8 +110,9 @@ function init(dir: string): void {
   for (const [from, to] of files) {
     writeFileSync(join(root, to), readFileSync(join(templates, from), 'utf8'));
   }
-  const install = spawnSync('bun', ['install'], { cwd: root, stdio: 'inherit' });
-  if (install.status !== 0) run('npm', ['install'], root);
+  cpSync(join(templates, 'src/scenes'), join(root, 'src/scenes'), { recursive: true });
+  cpSync(join(here, '..', 'THIRD_PARTY_NOTICES'), join(root, 'THIRD_PARTY_NOTICES'));
+  run('bun', ['install'], root);
   process.stdout.write(`${JSON.stringify({ created: root, remotion: REMOTION_VERSION })}\n`);
 }
 
@@ -142,7 +155,8 @@ function render(dir: string): void {
   run('bunx', base, root);
   if (!still) {
     check(file);
-    inspectVideo(file);
+    const plan = join(root, 'script.json');
+    inspectVideo(file, draft && !existsSync(plan) ? undefined : plan);
   }
 }
 
@@ -181,9 +195,8 @@ interface Brand {
   voice?: string;
 }
 
-interface Shot {
+interface Shot extends ShotTiming {
   id: string;
-  seconds: number;
   onScreen?: string;
   voiceover?: string;
   visual: string;
@@ -247,7 +260,10 @@ function scriptHash(script: Script): string {
 }
 
 function readScript(root: string): Script {
-  const path = join(root, 'script.json');
+  return readScriptFile(join(root, 'script.json'));
+}
+
+function readScriptFile(path: string): Script {
   if (!existsSync(path)) fail(`${path} not found; write the script before the composition`);
   try {
     return JSON.parse(readFileSync(path, 'utf8')) as Script;
@@ -400,7 +416,8 @@ function validateScript(root: string, requireApproval: boolean): ScriptResult {
     if (!shot.id) errors.push('a shot has no id');
     else if (ids.has(shot.id)) errors.push(`${label}: duplicate id`);
     ids.add(shot.id);
-    if (!(shot.seconds > 0)) errors.push(`${label}: seconds must be above 0`);
+    const problem = timingProblem(shot);
+    if (problem) errors.push(`${label}: ${problem}`);
     totalSeconds += shot.seconds > 0 ? shot.seconds : 0;
 
     const words = `${shot.onScreen ?? ''}`.trim();
@@ -626,7 +643,7 @@ function sampleFrame(path: string, at: number, width: number, height: number): R
       '-v',
       'error',
       '-ss',
-      at.toFixed(3),
+      at.toFixed(6),
       '-i',
       path,
       '-frames:v',
@@ -647,13 +664,93 @@ function sampleFrame(path: string, at: number, width: number, height: number): R
   return { data, height, width };
 }
 
+// A small RGB stream keeps all 900 frames under 45 MB. Keep the original frame
+// ordinals for both the differences and the full-resolution cut evidence.
+function movementReport(path: string, fps: number, shots: ShotTiming[]) {
+  const side = 128;
+  const stride = side * side * 3;
+  const decoded = spawnSync(
+    'ffmpeg',
+    [
+      '-v',
+      'error',
+      '-i',
+      path,
+      '-map',
+      '0:v:0',
+      '-vf',
+      `scale=${side}:${side}:flags=area`,
+      '-fps_mode',
+      'passthrough',
+      '-pix_fmt',
+      'rgb24',
+      '-f',
+      'rawvideo',
+      '-',
+    ],
+    { maxBuffer: stride * (LIMITS.maxFrames + 1) }
+  );
+  if (
+    decoded.status !== 0 ||
+    !decoded.stdout.length ||
+    decoded.stdout.length % stride ||
+    decoded.stdout.length > stride * LIMITS.maxFrames
+  )
+    fail('could not decode movement frames within the 900-frame limit');
+  const frames = Array.from({ length: decoded.stdout.length / stride }, (_, i) => ({
+    width: side,
+    height: side,
+    data: decoded.stdout.subarray(i * stride, (i + 1) * stride),
+  }));
+  let movement: ReturnType<typeof inspectMovement>;
+  try {
+    movement = inspectMovement(frames, fps, shots);
+  } catch (error) {
+    fail((error as Error).message);
+  }
+  const indices = [...new Set(movement.cuts.flatMap(({ frame }) => [frame - 1, frame]))];
+  const files = new Map<number, string>();
+  if (indices.length) {
+    const dir = mkdtempSync(join(dirname(path), 'cuts-'));
+    const select = indices.map((n) => `eq(n,${n})`).join('+');
+    run('ffmpeg', [
+      '-v',
+      'error',
+      '-i',
+      path,
+      '-map',
+      '0:v:0',
+      '-vf',
+      `select='${select}'`,
+      '-fps_mode',
+      'passthrough',
+      join(dir, '%04d.png'),
+    ]);
+    for (const [i, n] of indices.entries()) {
+      const file = join(dir, `${String(i + 1).padStart(4, '0')}.png`);
+      if (!existsSync(file)) fail(`missing cut frame ${n}`);
+      files.set(n, file);
+    }
+  }
+  const evidence = (frame: number) => ({ frame, file: files.get(frame) });
+  return {
+    cuts: movement.cuts.map(({ frame, problem }) => ({
+      before: evidence(frame - 1),
+      after: evidence(frame),
+      problem,
+    })),
+    movementErrors: movement.errors,
+    stillSpans: movement.stillSpans,
+  };
+}
+
 /**
  * Frame QA on a rendered MP4: samples frames evenly (the middle of each equal slice, so a
  * fade at the very start or end is not read as blank) and reports blank, nearly empty,
  * edge-clipped and safe-margin findings. Errors exit non-zero; warnings are things to
  * confirm by opening the frame.
  */
-function inspectVideo(file: string): void {
+function inspectVideo(file: string, scriptPath?: string): void {
   const path = resolve(file);
   if (!existsSync(path)) fail(`${path} not found`);
   need('ffmpeg');
@@ -663,7 +760,7 @@ function inspectVideo(file: string): void {
       '-v',
       'error',
       '-show_entries',
-      'stream=width,height,pix_fmt,codec_type:format=duration',
+      'stream=width,height,pix_fmt,codec_type,r_frame_rate,duration:format=duration',
       '-of',
       'json',
       path,
@@ -671,15 +768,20 @@ function inspectVideo(file: string): void {
   ) as { format?: { duration?: string }; streams: Array<ProbeStream & { pix_fmt?: string }> };
   const video = probe.streams.find((stream) => stream.codec_type === 'video');
   if (!video?.width || !video.height) fail('no video stream found');
-  const seconds = Number(probe.format?.duration ?? 0);
+  const seconds = Number(video.duration ?? probe.format?.duration ?? 0);
   if (!(seconds > 0)) fail('could not read duration');
   const count = Math.max(6, Math.min(48, Number(flag('count') ?? 24)));
   const size = analysisSize(video.width, video.height);
   const safe = parseSafe(flag('safe'), video.width, video.height);
+  const fps = parseRate(video.r_frame_rate);
+  if (!(fps > 0)) fail('could not read frame rate');
+  const shots = scriptPath ? readScriptFile(resolve(scriptPath)).shots : [];
+  if (!Array.isArray(shots) || (scriptPath && !shots.length)) fail('script needs a shot list');
+  const movement = movementReport(path, fps, shots);
   const times: number[] = [];
   const sampled: RawFrame[] = [];
   for (let i = 0; i < count; i += 1) {
-    const at = (seconds * (i + 0.5)) / count;
+    const at = Math.floor(((seconds * (i + 0.5)) / count) * fps) / fps;
     times.push(Math.round(at * 100) / 100);
     sampled.push(sampleFrame(path, at, size.width, size.height));
   }
@@ -693,17 +795,18 @@ function inspectVideo(file: string): void {
     );
   const errors = findings.filter((finding) => finding.severity === 'error');
   const report = {
+    ...movement,
     analysis: `${size.width}x${size.height}`,
     file: path,
     findings,
     note: 'Heuristics on pixels, not a layout engine. Open every flagged frame (frames --count, or ffmpeg -ss <atSeconds>) and confirm by eye; busy photo backgrounds raise false warnings.',
-    ok: errors.length === 0,
+    ok: errors.length === 0 && movement.movementErrors.length === 0,
     safeMargins: safe,
     sampled: count,
     warnings,
   };
   process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-  if (errors.length) process.exit(2);
+  if (!report.ok) process.exit(2);
 }
 
 switch (command) {
@@ -728,8 +831,11 @@ switch (command) {
     check(target);
     break;
   case 'inspect':
-    if (!target) fail('usage: inspect <file.mp4> [--count 24] [--safe top,right,bottom,left]');
-    inspectVideo(target);
+    if (!target)
+      fail(
+        'usage: inspect <file.mp4> [--script script.json] [--count 24] [--safe top,right,bottom,left]'
+      );
+    inspectVideo(target, flag('script'));
     break;
   case 'frames':
     if (!target) fail('usage: frames <file>');
