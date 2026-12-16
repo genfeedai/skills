@@ -67,4 +67,4 @@ jobs:
             --skills-dir "$GITHUB_WORKSPACE" --no-local-skills --no-desktop
 
       - name: Test assembly skills
-        run: bun test ./ads/ad-pack-assembly ./youtube/long-form-storyboard ./media/motion-video ./media/threejs-previs
+        run: bun test ./ads/ad-pack-assembly ./youtube/long-form-storyboard ./media/motion-video ./media/threejs-previs ./media/carousel-renderer ./media/slideshow-factory

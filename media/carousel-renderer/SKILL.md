@@ -4,7 +4,7 @@ description: Render a finished carousel spec into branded PNG slides and a PDF o
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.0.0
+  version: 1.1.0
   short-description: "Render a carousel spec into branded PNG slides and a PDF locally with headless Chrome, no image API"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
   tags: carousel, instagram, linkedin, pdf, slides, local, worker, genfeed
@@ -28,9 +28,12 @@ bun run scripts/render.ts --spec carousel.json --out out/carousel --dry-run
 
 # render slide-01.png ... slide-NN.png, carousel.pdf and manifest.json
 bun run scripts/render.ts --spec carousel.json --out out/carousel
+
+# same spec in another size
+bun run scripts/render.ts --spec carousel.json --out out/tiktok --format tiktok
 ```
 
-Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium. The script looks for `CHROME_PATH`, then the usual macOS and Linux install paths, then Playwright's browser cache. Zero npm packages.
+Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium. The script looks for `CHROME_PATH`, then the usual macOS and Linux install paths, then Playwright's browser cache (`bunx playwright install chromium-headless-shell` fills it). Brave is not supported: it can exit without writing a slide. Zero npm packages.
 
 ---
 
@@ -65,8 +68,9 @@ Requires [Bun](https://bun.sh) 1.1+ and Chrome or Chromium. The script looks for
 | `instagram` | 1080 x 1350 (4:5) | PNGs, PDF | 20 |
 | `linkedin` | 1080 x 1350 (4:5) | PDF is the upload, PNGs for preview | 300 pages in the script; keep it to 8 to 12 |
 | `square` | 1080 x 1080 | PNGs, PDF | 20 |
+| `tiktok` | 1080 x 1920 (9:16) | PNGs, PDF | 35 |
 
-Check the platform's current limits before you publish. They change, and the script enforces only the numbers above.
+Check the platform's current limits before you publish. They change, and the script enforces only the numbers above. On `tiktok`, text stays 220 px from the top, 400 px from the bottom and 130 px from the sides to clear the app's buttons. That margin is our default, not a published number.
 
 ### Slide types
 
@@ -77,6 +81,9 @@ Check the platform's current limits before you publish. They change, and the scr
 | `stat` | One number that proves the point | `stat`, `title`, `caption` |
 | `quote` | A short line in italics | `title`, `caption` |
 | `cta` | Last slide. One action | `title`, `body`, `caption` |
+| `photo` | A full-bleed picture with short text on it | `image`, `title`, `focus`, `textPosition`, `textStyle` |
+
+For `photo`: `image` is a local path relative to the spec. `focus` is a CSS object position such as `50% 20%`. `textPosition` is `top`, `center` (default) or `bottom`. `textStyle` is `outline` (default) or `card`. Line breaks in `title` are kept.
 
 All text is HTML-escaped. Colors must be hex, `rgb()` or `hsl()`; anything else falls back to the default. `fontFile` is a local file path to a font you are allowed to use.
 
@@ -114,7 +121,7 @@ All text is HTML-escaped. Colors must be hex, `rgb()` or `hsl()`; anything else 
 
 ## Limits
 
-- No photos or generated images inside slides. For a picture on a slide, generate it with `image-prompt-engineer` and your own tool, then composite it. This skill draws type and shapes.
+- It does not make pictures. Bring your own for `photo` slides, or use [`slideshow-factory`](../slideshow-factory/SKILL.md) to make a batch.
 - One layout per slide type. It is a clean default, not a design system.
 - Fonts that are not installed fall back silently. Use `fontFile` for brand fonts.
 

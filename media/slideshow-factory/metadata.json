@@ -1,0 +1,28 @@
+{
+  "name": "slideshow-factory",
+  "version": "1.0.0",
+  "description": "Batch photo slideshows for TikTok and Instagram with one recurring person or product: copy, pictures, captions and slides",
+  "author": "genfeedai",
+  "license": "MIT",
+  "triggers": [
+    "make a week of slideshows",
+    "tiktok photo slideshow",
+    "slideshows with our ai influencer",
+    "batch instagram carousels with photos",
+    "slideshow factory"
+  ],
+  "references": {},
+  "outputs": ["files", "json"],
+  "tags": [
+    "slideshow",
+    "carousel",
+    "tiktok",
+    "instagram",
+    "photos",
+    "batch",
+    "local",
+    "worker",
+    "genfeed"
+  ],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/image-tools.webp"
+}
