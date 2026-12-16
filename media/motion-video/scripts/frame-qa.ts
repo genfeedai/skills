@@ -274,3 +274,90 @@ export function inspectFrames(frames: RawFrame[], options: InspectOptions): Find
   if (blank.length >= 2) for (const finding of blank) finding.severity = 'error';
   return findings;
 }
+
+export interface ShotTiming {
+  seconds: number;
+  /** A deliberate still at the end of this shot, included in seconds. */
+  holdSeconds?: number;
+}
+
+export function timingProblem(shot: ShotTiming): string | undefined {
+  if (!Number.isFinite(shot?.seconds) || shot.seconds <= 0) return 'seconds must be above 0';
+  if (
+    shot.holdSeconds !== undefined &&
+    (!Number.isFinite(shot.holdSeconds) || shot.holdSeconds < 0 || shot.holdSeconds > shot.seconds)
+  )
+    return 'holdSeconds must be between 0 and the shot length';
+}
+
+/** Change in at least 0.05% of pixels, ignoring small codec fluctuations in each channel. */
+function moved(a: RawFrame, b: RawFrame): boolean {
+  const minimum = Math.ceil(a.width * a.height * 0.0005);
+  let changed = 0;
+  for (let i = 0; i < a.data.length; i += 3) {
+    if (
+      Math.abs(a.data[i] - b.data[i]) > 12 ||
+      Math.abs(a.data[i + 1] - b.data[i + 1]) > 12 ||
+      Math.abs(a.data[i + 2] - b.data[i + 2]) > 12
+    ) {
+      changed += 1;
+      if (changed >= minimum) return true;
+    }
+  }
+  return false;
+}
+
+/** Zero-based frames, exclusive ends. Round cumulative times to avoid drift across cuts. */
+export function inspectMovement(frames: RawFrame[], fps: number, shots: ShotTiming[]) {
+  const holds = new Uint8Array(frames.length);
+  const cuts: Array<{ frame: number; problem?: string }> = [];
+  const stillSpans: Array<{ startSeconds: number; endSeconds: number; declared: boolean }> = [];
+  const errors: string[] = [];
+  const seconds = (n: number) => Number((n / fps).toFixed(4));
+  let elapsed = 0;
+  for (const [index, shot] of shots.entries()) {
+    const problem = timingProblem(shot);
+    if (problem) throw new Error(`shot ${index + 1}: ${problem}`);
+    const start = Math.round(elapsed * fps);
+    elapsed += shot.seconds;
+    const end = Math.round(elapsed * fps);
+    if (end <= start) throw new Error(`shot ${index + 1} is shorter than one frame`);
+    if (shot.holdSeconds) holds.fill(1, Math.round((elapsed - shot.holdSeconds) * fps), end);
+    if (!index) continue;
+    const before = frames[start - 1];
+    const after = frames[start];
+    if (!before || !after) {
+      errors.push(`cut at frame ${start} is outside the render`);
+      continue;
+    }
+    const blank = [before, after].some((f) =>
+      inspectFrame(f, 1, { safe: defaultSafeMargins(f.width, f.height) }).some(
+        (finding) => finding.kind === 'blank'
+      )
+    );
+    const issue = blank
+      ? 'blank frame at cut'
+      : !moved(before, after)
+        ? 'unchanged across cut'
+        : undefined;
+    if (issue) errors.push(`${issue} at ${seconds(start)}s`);
+    cuts.push({ frame: start, problem: issue });
+  }
+  if (shots.length && Math.round(elapsed * fps) !== frames.length)
+    errors.push(`script plans ${Math.round(elapsed * fps)} frames, rendered ${frames.length}`);
+
+  // Split on hold boundaries even when the picture did not change. A short declared
+  // pause must never suppress a freeze in the rest of the same shot.
+  let start = 0;
+  for (let i = 1; i <= frames.length; i += 1) {
+    if (i < frames.length && holds[i] === holds[start] && !moved(frames[i - 1], frames[i]))
+      continue;
+    if (i - start >= Math.round(fps * 0.75) || (start === 0 && i === frames.length && i > 1)) {
+      const declared = Boolean(holds[start]);
+      stillSpans.push({ declared, startSeconds: seconds(start), endSeconds: seconds(i) });
+      if (!declared) errors.push(`undeclared still from ${seconds(start)}s to ${seconds(i)}s`);
+    }
+    start = i;
+  }
+  return { cuts, stillSpans, errors };
+}
