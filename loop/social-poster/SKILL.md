@@ -4,7 +4,7 @@ description: Publish one approved post to X, LinkedIn, Threads, Instagram, Faceb
 license: MIT
 metadata:
   author: genfeedai
-  version: 2.0.0
+  version: 2.0.1
   short-description: "Publish one approved post to X, LinkedIn, Threads, Instagram, Facebook, TikTok, YouTube, Pinterest or Mastodon with a dry-run-by-default approval gate"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/content-ops.webp"
   tags: content-factory, genfeed, social, x, twitter, linkedin, post, publish, approval-gate, worker, threads, instagram, facebook, tiktok, youtube, pinterest, mastodon
@@ -136,6 +136,19 @@ Content Posting API Direct Post: query creator info, initialise, upload the file
 ### Mastodon
 
 Upload each file with `POST /api/v2/media` (multipart), wait while large media process (HTTP 202), then `POST /api/v1/statuses` with `media_ids[]`. The instance is `MASTODON_BASE_URL` and must be https. Token scopes: `write:media`, `write:statuses`.
+
+---
+
+## YouTube links
+
+Never put `utm_*` parameters on a `youtube.com` or `youtu.be` link. YouTube Analytics ignores them, and they can break the X preview card. Use one of these instead:
+
+- The clean link: `https://www.youtube.com/watch?v=<id>`, with no other tracking parameters. Keep `t=` when the link must open at a timestamp.
+- A first-party redirect link that counts clicks, such as a Genfeed short link, when click numbers matter. Do not add `utm_*` to its YouTube destination.
+
+`utm_*` is fine on websites that read it, such as a landing page or a blog.
+
+This applies to `--text` and `--link`. The script sends both as given, so fix the link before the dry run and check it again in the dry-run output.
 
 ---
 
