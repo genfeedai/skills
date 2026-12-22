@@ -118,7 +118,7 @@ With `--audio` and no `--presenter`, every segment must have a cutaway, a `card`
 
 - With the Genfeed MCP connected, use the brand's voice and visual identity (`get_context` (`action: brands`)) when writing narration and `visualStyle`.
 - For the hosted version of this flow, the Genfeed `generate_media` tool (plan, then start, long-form actions) takes the same transcript and runs the plan, cutaway and presenter stages. It prices each paid stage first. Use it when the owner wants an avatar presenter or hosted renders.
-- Upload the finished video with `upload_media` and save a draft with `save_post` (`action: post`). Drafts only. Never schedule or publish without the owner's explicit confirmation.
+- Upload the finished video with `upload_media`. YouTube is available only in the Genfeed app, so the owner creates the YouTube draft there. For other platforms, save a draft with `save_post` (`action: post`). Drafts only. Never schedule or publish without the owner's explicit confirmation.
 
 ## Security
 
