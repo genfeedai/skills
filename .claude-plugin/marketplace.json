@@ -50,6 +50,7 @@
         "./content/content-reviewer",
         "./content/content-seo-optimizer",
         "./content/content-strategist",
+        "./media/blender-3d",
         "./media/carousel-renderer",
         "./media/cinematic-prompting",
         "./media/clip-cutter",
@@ -194,6 +195,7 @@
       "strict": false,
       "description": "Images, video and visual systems: prompting, generation, local renderers (carousels, thumbnails, clips, motion) and brand kits",
       "skills": [
+        "./blender-3d",
         "./carousel-renderer",
         "./cinematic-prompting",
         "./clip-cutter",

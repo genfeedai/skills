@@ -1,0 +1,33 @@
+{
+  "name": "blender-3d",
+  "version": "1.0.0",
+  "description": "Build hard-surface bpy models, clean up TRELLIS/Rodin GLBs, light with Cycles PBR Neutral, and verify renders with numeric critic checks in headless Blender.",
+  "author": "genfeedai",
+  "license": "MIT",
+  "triggers": [
+    "blender",
+    "blender render",
+    "3d model",
+    "clean up glb",
+    "trellis cleanup",
+    "bpy script",
+    "3d product ad",
+    "blender studio",
+    "blender mcp"
+  ],
+  "references": {},
+  "outputs": ["files", "json", "text"],
+  "tags": [
+    "blender",
+    "3d",
+    "bpy",
+    "trellis",
+    "rodin",
+    "glb",
+    "cycles",
+    "rendering",
+    "product-ads",
+    "local"
+  ],
+  "cover": "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
+}
