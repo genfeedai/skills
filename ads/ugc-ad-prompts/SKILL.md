@@ -4,7 +4,7 @@ description: Free prompt pack for UGC-style video ads. Write selfie, talking-hea
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.0.0
+  version: 1.0.1
   short-description: "Free prompt pack for UGC-style video ads: selfie, talking head and screen demo templates, camera modes and a pre-flight checklist"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/ads.webp"
   tags: ugc, video, ads, prompts, selfie, talking-head, screen-demo, templates
@@ -66,7 +66,7 @@ A casual handheld selfie. Best for product reactions, "I tried it" hooks and tes
 ```text
 Generation Goal: Create a {{aspectRatio}} video lasting {{duration}} seconds.
 
-No Words On Screen: Do not add captions, titles, logos or other generated words on screen.
+No Words On Screen: Do not add captions, titles, logos or other generated words on screen. Do not add background music: only the voice and natural sound.
 
 Reference Material Roles: {{referenceRoles}}
 
@@ -98,7 +98,7 @@ Inputs: `aspectRatio` 9:16, `duration` 7, `lensMm` 24, `qualityLook` "Low-qualit
 ```text
 Generation Goal: Create a 9:16 video lasting 7 seconds.
 
-No Words On Screen: Do not add captions, titles, logos or other generated words on screen.
+No Words On Screen: Do not add captions, titles, logos or other generated words on screen. Do not add background music: only the voice and natural sound.
 
 Reference Material Roles: @Image1 is the person. @Image2 is the location, a bright kitchen.
 
@@ -181,7 +181,7 @@ Natural talking-head pacing: a small eyebrow raise on key clauses, controlled pa
 ## Writing dialogue that renders well
 
 - Write for the ear, not the page. Short sentences, one idea each.
-- Fit the words to the time. A comfortable speaking pace is a little over two words per second, so 7 seconds holds about 15 words. This is a rule of thumb, not a model guarantee.
+- Fit the words to the time. Write at most 3 words per second, so 7 seconds holds up to 20 words. Fewer words leave room for a pause; more get rushed or cut off at the end. This is a rule of thumb, not a model guarantee.
 - Put the hook in the first sentence. The first two seconds decide whether anyone keeps watching.
 - Write numbers and names the way they should be said aloud.
 - State the dialogue once, in the Dialogue section only. Genfeed's compiler inserts it exactly once, and the other sections never repeat it.
