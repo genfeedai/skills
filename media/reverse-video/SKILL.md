@@ -4,7 +4,7 @@ description: Reverse-engineer a reference video into a frame-exact shot list (cu
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.0.0
+  version: 1.1.0
   short-description: "Reverse-engineer a reference video into a frame-exact shot list and one prompt per shot, recreate it with your own subject and check it against the original."
   cover: "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
   tags: video, reverse-engineering, shot-list, storyboard, recreate, ffmpeg, local
@@ -83,6 +83,8 @@ Each thing on screen goes into one of three groups:
 - **Rebuilt graphics:** captions, titles, stickers, UI cards, charts. These are drawn again, not generated: a model spells text wrongly and cannot hold it still. Rebuild them with `motion-video`, or burn captions with `clip-cutter`.
 - **Supplied assets:** a logo, a product, a face. They come from the owner's Library as references. Never invent them.
 
+When a title sits behind the subject, moves with the camera, or a shot breaks into particles, follow [references/title-behind-person.md](references/title-behind-person.md).
+
 A graphic that changes on one exact frame is set on that frame, not faded in. Tween only what you saw move over several frames.
 
 ## 6. Write the shot list and the prompts
@@ -120,6 +122,8 @@ Rules for the prompts:
 
 - One generation per shot. A generated clip never spans a cut: one take across a jump cut deletes the cut. A shot longer than the model's clip length is split where the original reframes, otherwise chained, with the last frame of one part as the start frame of the next.
 - Write each prompt with the `video-realism` structure and the `cinematic-prompting` words. Describe the subject by role, never copy the source's wording for its looks or its words.
+- Check the face in the subject's reference images before you use them: a raised eyebrow, a smirk or a tilted head comes back in every shot. Use a neutral reference, and ask for level eyebrows and equally open eyes in each prompt.
+- Generate one shot with the subject and get it approved before you pay for the rest.
 - Keep every cut under what the model renders well: a cut shorter than one second rarely does.
 - Show the shot list and prompts to the owner before anything is generated.
 
