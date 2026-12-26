@@ -8,7 +8,7 @@ Read this when the reference puts large type behind the subject, tilts or scales
 ./scripts/person-cutout.sh shot.mp4 shot-person.webm
 ```
 
-It needs macOS (it uses the system's own person detection), the Xcode command line tools and `ffmpeg`. Nothing is downloaded and nothing leaves the machine. On another system, use any video matting tool that writes a video with an alpha channel.
+The script runs on macOS with ffmpeg and the Xcode command line tools installed. The person detection is part of macOS, so nothing is downloaded and nothing leaves the machine. On another system, use any video matting tool that writes a video with an alpha channel.
 
 Check the cut-out on full-size frames before going on. Dark clothes on a dark set are where a cut-out gets holes, so ask for mid-tone clothes when you write the shot prompt.
 
