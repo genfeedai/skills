@@ -11,7 +11,7 @@
  *   bun run scripts/measure.ts compare <original> <recreation>
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 interface Probe {
@@ -153,8 +153,11 @@ function frames(video: string, args: string[]): void {
   if (!(last >= first)) fail('--range needs first,last with last >= first.');
   const roi = option(args, 'roi');
   const out = resolve(option(args, 'out') ?? 'out/frames');
-  rmSync(out, { force: true, recursive: true });
   mkdirSync(out, { recursive: true });
+  // Only the frames of an earlier run: the folder may hold the person's own files.
+  for (const name of readdirSync(out)) {
+    if (/^frame-\d{5}\.png$/.test(name)) rmSync(join(out, name));
+  }
   const filters = [`select='between(n\\,${first}\\,${last})'`];
   if (roi) {
     const [x, y, w, h] = roi.split(',').map(Number);
@@ -167,8 +170,8 @@ function frames(video: string, args: string[]): void {
     video,
     '-vf',
     filters.join(','),
-    '-vsync',
-    '0',
+    '-fps_mode',
+    'passthrough',
     '-start_number',
     String(first),
     join(out, 'frame-%05d.png'),
