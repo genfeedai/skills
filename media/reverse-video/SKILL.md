@@ -4,7 +4,7 @@ description: Reverse-engineer a reference video into a frame-exact shot list (cu
 license: MIT
 metadata:
   author: genfeedai
-  version: 1.1.0
+  version: 1.1.1
   short-description: "Reverse-engineer a reference video into a frame-exact shot list and one prompt per shot, recreate it with your own subject and check it against the original."
   cover: "https://cdn.genfeed.ai/assets/cards/skills/video-tools.webp"
   tags: video, reverse-engineering, shot-list, storyboard, recreate, ffmpeg, local
@@ -29,7 +29,7 @@ Use `cinematic-prompting` for the camera and lighting words, `video-realism` for
 
 ## Tools
 
-Everything in steps 1 to 4 runs on this machine. Requires [Bun](https://bun.sh) 1.1+, and `ffmpeg` and `ffprobe` on PATH. No model is called and no key is needed until step 7.
+Everything in steps 1 to 4 runs on this machine. Requires [Bun](https://bun.sh) 1.1+, and `ffmpeg` 5.1+ and `ffprobe` on PATH. No model is called and no key is needed until step 7.
 
 ```bash
 bun run scripts/measure.ts probe ref.mp4
