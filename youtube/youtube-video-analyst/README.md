@@ -21,13 +21,13 @@ bunx skills add genfeedai/skills --skill youtube-video-analyst
 
 ## Boundary
 
-- Use for analysis of existing YouTube videos or transcripts.
+- Use for analysis of pasted YouTube transcripts.
 - Use `youtube-content-creator` to create new YouTube titles, descriptions, tags, thumbnails, Shorts scripts, and retention plans.
 - Use `content-atomizer` after analysis to repurpose the blueprint across platforms.
 
 ## What It Does
 
-- Fetches or works from transcripts when available
+- Works from a transcript you paste; it does not fetch anything from YouTube
 - Breaks down hooks, pattern interrupts, open loops, emotional engineering, and retention moves
 - Produces a structural blueprint that can be cloned ethically for new content
 - Separates observed evidence from inferred creative strategy
@@ -37,7 +37,6 @@ bunx skills add genfeedai/skills --skill youtube-video-analyst
 - `SKILL.md` - main instructions
 - `metadata.json` - triggers, tags, outputs, and references
 - `references/` - supporting reference material loaded only when needed
-- `scripts/` - executable helpers or workers used by the skill
 
 ## License
 

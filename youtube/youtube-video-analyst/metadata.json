@@ -1,6 +1,6 @@
 {
   "name": "youtube-video-analyst",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Deconstruct YouTube videos into hooks, retention mechanics, and reusable blueprints",
   "author": "genfeedai",
   "license": "MIT",

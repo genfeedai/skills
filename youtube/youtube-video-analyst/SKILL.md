@@ -5,7 +5,7 @@ license: MIT
 disable-model-invocation: true
 metadata:
   author: genfeedai
-  version: 1.0.0
+  version: 2.0.0
   short-description: "Deconstruct YouTube videos into hooks, retention mechanics, and reusable blueprints"
   cover: "https://cdn.genfeed.ai/assets/cards/skills/youtube.webp"
   tags: youtube, content-analysis, viral-content, hooks, content-strategy
@@ -28,23 +28,9 @@ This skill activates when users:
 
 ## Getting the Transcript
 
-### Method 1: Auto-Fetch from YouTube URL
+Ask the user to paste the transcript. In YouTube, they can open it from the video description ("Show transcript").
 
-Run the fetch script to automatically extract the transcript:
-
-```bash
-python ${CLAUDE_SKILL_DIR}/scripts/fetch_transcript.py "YOUTUBE_URL_OR_VIDEO_ID"
-```
-
-The script outputs the full transcript text ready for analysis.
-
-### Method 2: Manual Paste
-
-User can paste the transcript directly. Common sources:
-
-- YouTube's built-in transcript feature (click "..." → "Show transcript")
-- Services like ytscribe.ai, youtubetotranscript.com
-- Any other transcript extraction tool
+Never fetch a transcript, caption track or video from a YouTube link, with a script, a third-party service or any other tool, and do not ask the user or another agent to do it that way. If the user shares only a link, ask for the pasted transcript.
 
 ## Analysis Process
 
@@ -253,7 +239,7 @@ After analysis, use the **content-creator** skill to:
 
 ## Quick Start
 
-1. Get transcript (auto-fetch or paste)
+1. Paste the transcript
 2. Provide your context (niche, style, platform, length)
 3. Receive full 11-section viral blueprint
 4. Use templates to create your own content
